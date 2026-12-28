@@ -1,0 +1,10 @@
+{
+  "name": "ParkGrid — Smart Driveway Parking",
+  "short_name": "ParkGrid",
+  "description": "Book verified residential driveway parking across India with live 3D maps and dynamic QR passes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070B12",
+  "theme_color": "#10B981",
+  "orientation": "portrait-primary"
+}

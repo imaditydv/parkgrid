@@ -1,0 +1,67 @@
+/* ParkGrid Motion & Micro-Interactions */
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  position: relative;
+  display: inline-block;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: radarPulse 1.9s ease-out infinite;
+}
+
+@keyframes radarPulse {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.float-slow { animation: floatY 5.2s ease-in-out infinite; }
+.float-slower { animation: floatY 6.6s ease-in-out infinite reverse; }
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 640ms var(--ease-out), transform 640ms var(--ease-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Interactive 3D Map Marker Ripple */
+.pg-marker.open .pg-pin-shadow {
+  animation: pinHalo 2.2s ease-out infinite;
+}
+@keyframes pinHalo {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0.12; }
+}
+
+/* Toast Entrance */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot::after,
+  .float-slow,
+  .float-slower,
+  .pg-marker.open .pg-pin-shadow { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .pass-card { transition: none; }
+}
