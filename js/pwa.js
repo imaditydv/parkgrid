@@ -1,52 +1,75 @@
+
 (() => {
   let deferredPrompt = null;
 
-  const installButton = document.getElementById('install-app-btn');
+  const installButtons = [
+    document.getElementById('pwa-install-btn'),
+    document.getElementById('mobile-pwa-install'),
+    document.getElementById('install-app-btn')
+  ].filter(Boolean);
 
-  if (!installButton) return;
-
-  // Register service worker
+  // Register service worker independently of install buttons
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
       try {
-        await navigator.serviceWorker.register('./sw.js');
+        const registration = await navigator.serviceWorker.register('./sw.js', {
+          scope: './'
+        });
+
+        console.log('ParkGrid Service Worker registered:', registration.scope);
       } catch (error) {
-        console.error('Service worker registration failed:', error);
+        console.error('Service Worker registration failed:', error);
       }
     });
   }
 
-  // Capture browser installation prompt
-  window.addEventListener('beforeinstallprompt', (event) => {
+  // Hide install buttons until browser allows installation
+  installButtons.forEach(button => {
+    button.hidden = true;
+  });
+
+  // Capture Android Chrome install prompt
+  window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
-
     deferredPrompt = event;
-    installButton.hidden = false;
+
+    installButtons.forEach(button => {
+      button.hidden = false;
+    });
+
+    console.log('ParkGrid installation is available');
   });
 
-  // Install button
-  installButton.addEventListener('click', async () => {
-    if (!deferredPrompt) {
-      alert(
-        'To install ParkGrid on iPhone: open Safari, tap Share, then Add to Home Screen. On Android, use your browser menu and select Install App or Add to Home Screen.'
-      );
-      return;
-    }
+  // Handle install button clicks
+  installButtons.forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        alert('ParkGrid installation is not currently available. Open Chrome menu and select Install app or Add to Home screen.');
+        return;
+      }
 
-    deferredPrompt.prompt();
+      deferredPrompt.prompt();
 
-    const result = await deferredPrompt.userChoice;
+      const result = await deferredPrompt.userChoice;
 
-    if (result.outcome === 'accepted') {
-      installButton.hidden = true;
-    }
+      console.log('Installation result:', result.outcome);
 
-    deferredPrompt = null;
+      deferredPrompt = null;
+
+      installButtons.forEach(item => {
+        item.hidden = true;
+      });
+    });
   });
 
-  // Detect completed installation
+  // Detect successful installation
   window.addEventListener('appinstalled', () => {
-    installButton.hidden = true;
     deferredPrompt = null;
+
+    installButtons.forEach(button => {
+      button.hidden = true;
+    });
+
+    console.log('ParkGrid installed successfully');
   });
 })();
