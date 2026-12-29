@@ -1,21 +1,30 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ParkGrid — Smart Driveway Parking Across India</title>
-  <meta name="description" content="Turn idle home driveways into instant verified parking across India with live satellite maps and dynamic QR passes." />
+  <meta name="description" content="Turn idle home driveways into instant verified parking across India with live maps and digital QR passes." />
   <meta name="theme-color" content="#070B12" />
-  <link rel="manifest" href="manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ParkGrid" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png" />
 
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('parkgrid_theme');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', saved);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-          document.documentElement.setAttribute('data-theme', 'light');
+        var saved = localStorage.getItem("parkgrid_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else if (window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: light)").matches) {
+          document.documentElement.setAttribute("data-theme", "light");
         }
       } catch (e) {}
     })();
@@ -29,7 +38,253 @@
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/animations.css" />
+
+  <!-- Responsive and PWA interface improvements -->
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-width: 320px;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    img, video, canvas, svg {
+      max-width: 100%;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button, a, input, select {
+      touch-action: manipulation;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pwa-install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .pwa-install-btn[hidden] {
+      display: none !important;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .team-card {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .team-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .team-links .social-btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .team-links .social-icon-only {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: default;
+    }
+
+    .team-links .social-icon-only svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .pwa-hint {
+      font-size: 12px;
+      opacity: .75;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      html {
+        scroll-padding-top: 72px;
+      }
+
+      .container {
+        width: min(100% - 32px, 100%);
+      }
+
+      .team-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .team-card {
+        width: 100%;
+      }
+
+      .nav-inner {
+        gap: 10px;
+      }
+
+      .nav-actions {
+        gap: 8px;
+      }
+
+      .mobile-menu {
+        max-height: calc(100dvh - 75px);
+        overflow-y: auto;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+      }
+
+      .mobile-menu button,
+      .mobile-menu a {
+        min-height: 46px;
+      }
+
+      .hero-search {
+        flex-wrap: wrap;
+      }
+
+      .hero-search input {
+        min-width: 0;
+        flex: 1 1 65%;
+      }
+
+      .hero-search button[type="submit"] {
+        min-height: 44px;
+      }
+
+      .quick-pills {
+        flex-wrap: wrap;
+      }
+
+      .filter-bar {
+        max-width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .filter-bar .chip {
+        flex: 0 0 auto;
+      }
+
+      .explorer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .map-wrapper,
+      #map-container {
+        min-height: 360px;
+      }
+
+      .hero-map-stage {
+        min-height: 260px;
+      }
+
+      .map-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .map-controls {
+        max-width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .map-controls .tool-btn {
+        flex: 0 0 auto;
+      }
+
+      .form-grid,
+      .form-grid.three {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 10px;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+        border-radius: 20px;
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .pwa-install-btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <div class="ambient-bg" aria-hidden="true">
     <div class="orb orb-1"></div>
@@ -63,6 +318,14 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="btn btn-primary btn-sm pwa-install-btn" id="pwa-install-btn" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5"></path>
+            <path d="M5 17v3h14v-3"></path>
+          </svg>
+          Install App
+        </button>
+
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle dark and light theme" title="Switch theme">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
@@ -95,6 +358,7 @@
       <a href="#team">Team</a>
       <button type="button" id="mobile-open-host">Host Dashboard</button>
       <button type="button" id="mobile-open-passes">My Passes</button>
+      <button type="button" id="mobile-pwa-install" class="pwa-install-btn" hidden>Install ParkGrid App</button>
     </div>
   </header>
 
@@ -159,7 +423,6 @@
           </div>
         </div>
 
-        <!-- Real Interactive Satellite & Streets Preview Card -->
         <div class="hero-visual">
           <div class="scene-card glass-card">
             <div class="scene-header">
@@ -379,19 +642,20 @@
         </div>
 
         <div class="team-grid">
+          <!-- Aditya -->
           <article class="team-card glass-card tilt-card reveal">
             <div class="team-avatar">AY</div>
             <div class="team-meta">
               <h3>Aditya Yadav</h3>
               <p class="team-role">Co-Creator &amp; Developer</p>
               <div class="team-links">
-                <a href="https://www.linkedin.com/in/aditya-yadav-9a0614454/" target="_blank" rel="noopener noreferrer" class="social-btn linkedin">
+                <a href="https://www.linkedin.com/in/aditya-yadav-9a0614454/" target="_blank" rel="noopener noreferrer" class="social-btn linkedin" aria-label="Aditya LinkedIn">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
                   </svg>
                   LinkedIn
                 </a>
-                <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="social-btn">
+                <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Aditya GitHub">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/>
                   </svg>
@@ -401,18 +665,40 @@
             </div>
           </article>
 
+          <!-- Harshit -->
           <article class="team-card glass-card tilt-card reveal">
             <div class="team-avatar alt">H</div>
             <div class="team-meta">
               <h3>Harshit</h3>
               <p class="team-role">Co-Creator &amp; Developer</p>
               <div class="team-links">
-                <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="social-btn">
+                <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Harshit GitHub">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/>
                   </svg>
                   GitHub (Harshit)
                 </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Mahak -->
+          <article class="team-card glass-card tilt-card reveal">
+            <div class="team-avatar">MM</div>
+            <div class="team-meta">
+              <h3>Mahak Maurya</h3>
+              <p class="team-role">Co-Creator &amp; Developer</p>
+              <div class="team-links">
+                <span class="social-btn linkedin social-icon-only" role="img" aria-label="LinkedIn icon, profile link not available" title="LinkedIn">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
+                  </svg>
+                </span>
+                <span class="social-btn social-icon-only" role="img" aria-label="GitHub icon, profile link not available" title="GitHub">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/>
+                  </svg>
+                </span>
               </div>
             </div>
           </article>
@@ -588,7 +874,7 @@
       <div class="modal-header">
         <span class="section-kicker">Instant Access</span>
         <h3>Sign In to ParkGrid</h3>
-        <p class="muted small">Demo mode syncs live across tabs. Drop your Firebase config in <code>js/firebase.js</code> for cloud multi-phone login.</p>
+        <p class="muted small">Demo mode stores data in this browser. Cloud login across devices requires Firebase setup in js/firebase.js.</p>
       </div>
       <form id="auth-form" class="host-form">
         <label class="field">
@@ -619,7 +905,7 @@
       <ul class="safety-list">
         <li><strong>Address Privacy:</strong> Only approximate area pins appear on the public map. Exact gate address and contact unlock after booking confirmation.</li>
         <li><strong>DPDP Ready:</strong> Production deployments include explicit consent, account deletion, and encrypted storage.</li>
-        <li><strong>Payments Disclaimer:</strong> This build runs simulated UPI test checkout. Live payments require business KYC, GST setup, and Razorpay webhook verification.</li>
+        <li><strong>Payments Disclaimer:</strong> This build runs simulated UPI test checkout. Live payments require business KYC, GST setup, and payment webhook verification.</li>
         <li><strong>Emergency:</strong> Call national helpline <a href="tel:112" class="accent">112</a> in any urgent situation.</li>
       </ul>
     </div>
@@ -637,5 +923,101 @@
   <script src="js/booking.js"></script>
   <script src="js/host.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- PWA install and service worker -->
+  <script>
+    (function () {
+      "use strict";
+
+      var deferredInstallPrompt = null;
+      var installButton = document.getElementById("pwa-install-btn");
+      var mobileInstallButton = document.getElementById("mobile-pwa-install");
+
+      var isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      function showInstallButtons(show) {
+        if (installButton) installButton.hidden = !show;
+        if (mobileInstallButton) mobileInstallButton.hidden = !show;
+      }
+
+      function isIOS() {
+        return /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
+          !window.MSStream;
+      }
+
+      function isSafari() {
+        return /^((?!chrome|android).)*safari/i.test(window.navigator.userAgent);
+      }
+
+      async function installApp() {
+        if (isStandalone) {
+          alert("ParkGrid is already installed on your device.");
+          return;
+        }
+
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+
+          try {
+            var choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              showInstallButtons(false);
+            }
+          } catch (error) {
+            console.error("Install prompt error:", error);
+          }
+
+          deferredInstallPrompt = null;
+          return;
+        }
+
+        if (isIOS() && isSafari()) {
+          alert("To install ParkGrid on iPhone or iPad:\n\n1. Tap the Share button in Safari.\n2. Select 'Add to Home Screen'.\n3. Tap Add.");
+          return;
+        }
+
+        alert("To install ParkGrid, open your browser menu and select 'Install app' or 'Add to Home Screen'.");
+      }
+
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        showInstallButtons(true);
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredInstallPrompt = null;
+        showInstallButtons(false);
+      });
+
+      if (installButton) {
+        installButton.addEventListener("click", installApp);
+      }
+
+      if (mobileInstallButton) {
+        mobileInstallButton.addEventListener("click", installApp);
+      }
+
+      if (isStandalone) {
+        showInstallButtons(false);
+      } else if (isIOS()) {
+        showInstallButtons(true);
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js")
+            .then(function (registration) {
+              console.log("ParkGrid service worker registered:", registration.scope);
+            })
+            .catch(function (error) {
+              console.error("ParkGrid service worker registration failed:", error);
+            });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
