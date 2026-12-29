@@ -7,18 +7,9 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
   "background_color": "#070B12",
   "theme_color": "#10B981",
-  "categories": [
-    "travel",
-    "navigation",
-    "utilities"
-  ],
   "icons": [
     {
       "src": "./assets/icons/icon-192.png",
@@ -30,13 +21,7 @@
       "src": "./assets/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
