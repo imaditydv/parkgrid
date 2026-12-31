@@ -1,0 +1,13 @@
+
+{
+  "id": "./",
+  "name": "ParkGrid",
+  "short_name": "ParkGrid",
+  "description": "Find and book parking spaces with ParkGrid.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d16",
+  "theme_color": "#a3ef72"
+}
