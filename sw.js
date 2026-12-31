@@ -1,66 +1,99 @@
 
-const CACHE_NAME = "parkgrid-app-v1";
+const CACHE_NAME = 'parkgrid-shell-v2';
 
-const APP_FILES = [
-  "./",
-  "./index.html",
-  "./app.css",
-  "./app.js",
-  "./manifest.json"
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './css/tokens.css',
+  './css/style.css',
+  './css/animations.css',
+  './js/theme.js',
+  './js/firebase.js',
+  './js/scene3d.js',
+  './js/map3d.js',
+  './js/booking.js',
+  './js/host.js',
+  './js/app.js'
 ];
 
-// Install service worker
-self.addEventListener("install", event => {
+self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async cache => {
+      await Promise.all(
+        APP_SHELL.map(async url => {
+          try {
+            await cache.add(url);
+          } catch (error) {
+            console.warn('Cache skipped:', url);
+          }
+        })
+      );
+    })
   );
+
+  self.skipWaiting();
 });
 
-// Activate service worker
-self.addEventListener("activate", event => {
+self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key.startsWith('parkgrid-') && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+
+  self.clients.claim();
 });
 
-// Fetch cached files and update cache
-self.addEventListener("fetch", event => {
-
+self.addEventListener('fetch', event => {
   const request = event.request;
 
-  if (request.method !== "GET") return;
+  if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(request).then(cachedResponse => {
-
-      const networkRequest = fetch(request)
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then(response => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put('./index.html', copy)
+          );
+          return response;
+        })
+        .catch(async () => {
+          return (
+            await caches.match(request)
+          ) || (
+            await caches.match('./index.html')
+          );
+        })
+    );
 
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then(cached => {
+      const network = fetch(request)
+        .then(response => {
           if (response && response.ok) {
             const copy = response.clone();
-
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy));
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put(request, copy)
+            );
           }
-
           return response;
         });
 
-      return cachedResponse || networkRequest;
-
-    }).catch(() => caches.match("./index.html"))
+      return cached || network;
+    })
   );
-
 });
