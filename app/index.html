@@ -3,219 +3,268 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#a3ef72">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080d16">
 
-  <title>ParkGrid App</title>
+  <title>ParkGrid — Smart Parking App</title>
+
+  <meta name="description" content="Discover and manage smarter parking with ParkGrid.">
+  <meta name="application-name" content="ParkGrid">
 
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./app.css">
   <link rel="icon" href="../assets/icon/icon-192.png">
-
-  <meta name="description" content="ParkGrid - Find and book smarter parking spaces.">
 </head>
 
 <body>
 
-  <div class="app-container">
+<div class="app-container">
 
-    <header class="app-header">
-      <a href="#home" class="brand" data-screen="home">
-        <span class="brand-icon">P</span>
-        <span>ParkGrid</span>
-      </a>
+  <!-- HEADER -->
+  <header class="app-header">
+    <a href="#home" class="brand" data-screen="home">
+      <span class="brand-icon">P</span>
+      <span>ParkGrid<span style="color:var(--accent)">.</span></span>
+    </a>
 
-      <button id="installBtn" class="install-btn">
-        Install App
-      </button>
-    </header>
+    <button id="installBtn" class="install-btn" style="display:none">
+      Install App
+    </button>
+  </header>
 
-    <main class="app-main">
+  <main class="app-main">
 
-      <!-- HOME SCREEN -->
-      <section class="screen active" id="home">
+    <!-- HOME -->
+    <section class="screen active" id="home">
 
-        <div class="welcome-section">
-          <p class="eyebrow">SMART PARKING EXPERIENCE</p>
-          <h1>Parking made <span>simple.</span></h1>
-          <p>Find your perfect parking spot without the stress.</p>
-        </div>
+      <div class="welcome-section">
+        <p class="eyebrow">WELCOME TO PARKGRID</p>
+        <h1>Parking, <span>reimagined.</span></h1>
+        <p>Your city. Your space. Your smarter parking experience.</p>
+      </div>
 
-        <div class="hero-card">
-          <div>
-            <span class="hero-label">PARKGRID</span>
-            <h2>Your parking.<br> Your control.</h2>
-            <p>Discover convenient parking spaces around you.</p>
-            <button class="primary-btn" data-screen="explore">
-              Explore Parking →
-            </button>
-          </div>
-          <div class="hero-symbol">P</div>
-        </div>
+      <div class="hero-card">
+        <div>
+          <span class="hero-label">THE SMART WAY TO PARK</span>
 
-        <h2 class="section-heading">Quick Access</h2>
+          <h2>Find your<br>perfect spot.</h2>
 
-        <div class="quick-grid">
-          <button class="quick-card" data-screen="explore">
-            <span>⌕</span>
-            <strong>Explore</strong>
-            <small>Find parking</small>
-          </button>
+          <p>Discover convenient parking spaces and make every journey easier.</p>
 
-          <button class="quick-card" data-screen="bookings">
-            <span>▤</span>
-            <strong>Bookings</strong>
-            <small>Your passes</small>
-          </button>
-
-          <button class="quick-card" data-screen="host">
-            <span>⌂</span>
-            <strong>Become a Host</strong>
-            <small>List your space</small>
-          </button>
-
-          <button class="quick-card" data-screen="profile">
-            <span>◎</span>
-            <strong>Profile</strong>
-            <small>Your account</small>
+          <button class="primary-btn" data-screen="explore">
+            Explore Parking →
           </button>
         </div>
 
-        <div class="info-card">
-          <span>✦</span>
-          <div>
-            <h3>Park smarter with ParkGrid</h3>
-            <p>Discover a better way to find and manage parking.</p>
-          </div>
+        <div class="hero-symbol">P</div>
+      </div>
+
+      <h2 class="section-heading">Your shortcuts</h2>
+
+      <div class="quick-grid">
+
+        <button class="quick-card" data-screen="explore">
+          <span>⌕</span>
+          <strong>Explore Parking</strong>
+          <small>Discover nearby spaces</small>
+        </button>
+
+        <button class="quick-card" data-screen="bookings">
+          <span>▤</span>
+          <strong>My Bookings</strong>
+          <small>Manage your bookings</small>
+        </button>
+
+        <button class="quick-card" data-screen="host">
+          <span>⌂</span>
+          <strong>Become a Host</strong>
+          <small>List your parking space</small>
+        </button>
+
+        <button class="quick-card" data-screen="profile">
+          <span>◎</span>
+          <strong>My Profile</strong>
+          <small>Your ParkGrid account</small>
+        </button>
+
+      </div>
+
+      <div class="info-card">
+        <span>✦</span>
+        <div>
+          <h3>Make parking effortless.</h3>
+          <p>ParkGrid brings drivers and parking hosts together through a smarter parking experience.</p>
         </div>
+      </div>
 
-      </section>
-
-      <!-- EXPLORE SCREEN -->
-      <section class="screen" id="explore">
-        <div class="screen-heading">
-          <p class="eyebrow">DISCOVER</p>
-          <h1>Explore Parking</h1>
-          <p>Find available parking spaces.</p>
+      <div class="info-card">
+        <span>↗</span>
+        <div>
+          <h3>Have an unused parking space?</h3>
+          <p>Turn your available driveway into a parking opportunity with ParkGrid.</p>
+          <button class="primary-btn" style="margin-top:15px" data-screen="host">
+            Become a Host →
+          </button>
         </div>
+      </div>
 
-        <div class="embedded-site">
-          <iframe
-            src="../index.html#explorer"
-            title="ParkGrid Parking Explorer"
-            loading="lazy">
-          </iframe>
+    </section>
+
+    <!-- EXPLORE -->
+    <section class="screen" id="explore">
+
+      <div class="screen-heading">
+        <p class="eyebrow">DISCOVER YOUR SPACE</p>
+        <h1>Explore Parking</h1>
+        <p>Find available parking spaces through ParkGrid.</p>
+      </div>
+
+      <div class="embedded-site">
+        <iframe
+          src="../index.html#explorer"
+          title="ParkGrid Parking Explorer"
+          loading="lazy">
+        </iframe>
+      </div>
+
+    </section>
+
+    <!-- BOOKINGS -->
+    <section class="screen" id="bookings">
+
+      <div class="screen-heading">
+        <p class="eyebrow">YOUR PARKING ACTIVITY</p>
+        <h1>My Bookings</h1>
+        <p>Access your parking booking experience.</p>
+      </div>
+
+      <div class="embedded-site">
+        <iframe
+          src="../index.html"
+          title="ParkGrid Booking Experience"
+          loading="lazy">
+        </iframe>
+      </div>
+
+    </section>
+
+    <!-- HOST -->
+    <section class="screen" id="host">
+
+      <div class="screen-heading">
+        <p class="eyebrow">EARN WITH PARKGRID</p>
+        <h1>Become a Host</h1>
+        <p>Make your available parking space useful.</p>
+      </div>
+
+      <div class="embedded-site">
+        <iframe
+          src="../index.html"
+          title="ParkGrid Host Experience"
+          loading="lazy">
+        </iframe>
+      </div>
+
+    </section>
+
+    <!-- PROFILE -->
+    <section class="screen" id="profile">
+
+      <div class="screen-heading">
+        <p class="eyebrow">YOUR ACCOUNT</p>
+        <h1>Profile</h1>
+        <p>Connect with ParkGrid.</p>
+      </div>
+
+      <div class="profile-card">
+
+        <div class="profile-avatar">A</div>
+
+        <h2>Aditya Yadav</h2>
+        <p>Developer of ParkGrid</p>
+
+        <div class="social-links">
+
+          <a href="https://github.com/imaditydv"
+             target="_blank"
+             rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+
+          <a href="https://www.linkedin.com/in/aditya-yadav-9a0614454"
+             target="_blank"
+             rel="noopener noreferrer">
+            LinkedIn ↗
+          </a>
+
+          <a href="https://adityaportfolio-snowy.vercel.app/"
+             target="_blank"
+             rel="noopener noreferrer">
+            Portfolio ↗
+          </a>
+
+          <a href="https://x.com/aditydva"
+             target="_blank"
+             rel="noopener noreferrer">
+            X ↗
+          </a>
+
+          <a href="https://www.reddit.com/user/imadydv/"
+             target="_blank"
+             rel="noopener noreferrer">
+            Reddit ↗
+          </a>
+
         </div>
-      </section>
+      </div>
 
-      <!-- BOOKINGS SCREEN -->
-      <section class="screen" id="bookings">
-        <div class="screen-heading">
-          <p class="eyebrow">YOUR ACTIVITY</p>
-          <h1>My Bookings</h1>
-          <p>Manage your parking passes and bookings.</p>
+      <div class="info-card">
+        <span>✦</span>
+        <div>
+          <h3>About ParkGrid</h3>
+          <p>ParkGrid is designed to make parking discovery and management simpler, smarter and more convenient.</p>
         </div>
+      </div>
 
-        <div class="embedded-site">
-          <iframe
-            src="../index.html"
-            title="ParkGrid Bookings"
-            loading="lazy">
-          </iframe>
-        </div>
-      </section>
+      <p class="app-version">ParkGrid App · Built for smarter parking</p>
 
-      <!-- HOST SCREEN -->
-      <section class="screen" id="host">
-        <div class="screen-heading">
-          <p class="eyebrow">HOST WITH PARKGRID</p>
-          <h1>Host Dashboard</h1>
-          <p>Manage your parking space.</p>
-        </div>
+    </section>
 
-        <div class="embedded-site">
-          <iframe
-            src="../index.html"
-            title="ParkGrid Host Dashboard"
-            loading="lazy">
-          </iframe>
-        </div>
-      </section>
+  </main>
 
-      <!-- PROFILE SCREEN -->
-      <section class="screen" id="profile">
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main navigation">
 
-        <div class="screen-heading">
-          <p class="eyebrow">YOUR SPACE</p>
-          <h1>Profile</h1>
-          <p>About ParkGrid and its developer.</p>
-        </div>
+    <button class="nav-item active" data-screen="home">
+      <span>⌂</span>
+      <small>Home</small>
+    </button>
 
-        <div class="profile-card">
-          <div class="profile-avatar">A</div>
-          <h2>Aditya Yadav</h2>
-          <p>Developer of ParkGrid</p>
+    <button class="nav-item" data-screen="explore">
+      <span>⌕</span>
+      <small>Explore</small>
+    </button>
 
-          <div class="social-links">
-            <a href="https://github.com/imaditydv" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <button class="nav-item" data-screen="bookings">
+      <span>▤</span>
+      <small>Bookings</small>
+    </button>
 
-            <a href="https://www.linkedin.com/in/aditya-yadav-9a0614454" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    <button class="nav-item" data-screen="host">
+      <span>⌖</span>
+      <small>Host</small>
+    </button>
 
-            <a href="https://adityaportfolio-snowy.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+    <button class="nav-item" data-screen="profile">
+      <span>◎</span>
+      <small>Profile</small>
+    </button>
 
-            <a href="https://x.com/aditydva" target="_blank" rel="noopener noreferrer">X ↗</a>
+  </nav>
 
-            <a href="https://www.reddit.com/user/imadydv/" target="_blank" rel="noopener noreferrer">Reddit ↗</a>
-          </div>
-        </div>
+</div>
 
-        <div class="info-card">
-          <span>✦</span>
-          <div>
-            <h3>About ParkGrid</h3>
-            <p>A smarter approach to discovering and managing parking spaces.</p>
-          </div>
-        </div>
-
-        <p class="app-version">ParkGrid App · Made with care</p>
-
-      </section>
-
-    </main>
-
-    <!-- BOTTOM NAVIGATION -->
-    <nav class="bottom-nav">
-
-      <button class="nav-item active" data-screen="home">
-        <span>⌂</span>
-        <small>Home</small>
-      </button>
-
-      <button class="nav-item" data-screen="explore">
-        <span>⌕</span>
-        <small>Explore</small>
-      </button>
-
-      <button class="nav-item" data-screen="bookings">
-        <span>▤</span>
-        <small>Bookings</small>
-      </button>
-
-      <button class="nav-item" data-screen="host">
-        <span>⌖</span>
-        <small>Host</small>
-      </button>
-
-      <button class="nav-item" data-screen="profile">
-        <span>◎</span>
-        <small>Profile</small>
-      </button>
-
-    </nav>
-
-  </div>
-
-  <script src="./app.js"></script>
+<script src="./app.js"></script>
 
 </body>
 </html>
