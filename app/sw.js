@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "parkgrid-app-v4";
+const CACHE_NAME = "parkgrid-app-v5";
 
 const APP_FILES = [
   "./",
