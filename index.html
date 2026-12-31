@@ -924,100 +924,55 @@
   <script src="js/host.js"></script>
   <script src="js/app.js"></script>
 
-  <!-- PWA install and service worker -->
-  <script>
-    (function () {
-      "use strict";
+```html
+<!-- PWA install and service worker -->
+<script>
+  (function () {
+    "use strict";
 
-      var deferredInstallPrompt = null;
-      var installButton = document.getElementById("pwa-install-btn");
-      var mobileInstallButton = document.getElementById("mobile-pwa-install");
+    var installButton = document.getElementById("pwa-install-btn");
+    var mobileInstallButton = document.getElementById("mobile-pwa-install");
 
-      var isStandalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
+    // Main website install buttons open the dedicated app.
+    function openParkGridApp() {
+      window.location.href = "/app/";
+    }
 
-      function showInstallButtons(show) {
-        if (installButton) installButton.hidden = !show;
-        if (mobileInstallButton) mobileInstallButton.hidden = !show;
-      }
+    function setupInstallButton(button) {
+      if (!button) return;
 
-      function isIOS() {
-        return /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
-          !window.MSStream;
-      }
+      button.hidden = false;
+      button.addEventListener("click", openParkGridApp);
+    }
 
-      function isSafari() {
-        return /^((?!chrome|android).)*safari/i.test(window.navigator.userAgent);
-      }
+    setupInstallButton(installButton);
+    setupInstallButton(mobileInstallButton);
 
-      async function installApp() {
-        if (isStandalone) {
-          alert("ParkGrid is already installed on your device.");
-          return;
-        }
+    // Keep the main website service worker.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js")
+          .then(function (registration) {
+            console.log(
+              "ParkGrid website service worker registered:",
+              registration.scope
+            );
 
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-
-          try {
-            var choice = await deferredInstallPrompt.userChoice;
-            if (choice && choice.outcome === "accepted") {
-              showInstallButtons(false);
-            }
-          } catch (error) {
-            console.error("Install prompt error:", error);
-          }
-
-          deferredInstallPrompt = null;
-          return;
-        }
-
-        if (isIOS() && isSafari()) {
-          alert("To install ParkGrid on iPhone or iPad:\n\n1. Tap the Share button in Safari.\n2. Select 'Add to Home Screen'.\n3. Tap Add.");
-          return;
-        }
-
-        alert("To install ParkGrid, open your browser menu and select 'Install app' or 'Add to Home Screen'.");
-      }
-
-      window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-        deferredInstallPrompt = event;
-        showInstallButtons(true);
-      });
-
-      window.addEventListener("appinstalled", function () {
-        deferredInstallPrompt = null;
-        showInstallButtons(false);
-      });
-
-      if (installButton) {
-        installButton.addEventListener("click", installApp);
-      }
-
-      if (mobileInstallButton) {
-        mobileInstallButton.addEventListener("click", installApp);
-      }
-
-      if (isStandalone) {
-        showInstallButtons(false);
-      } else if (isIOS()) {
-        showInstallButtons(true);
-      }
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js")
-            .then(function (registration) {
-              console.log("ParkGrid service worker registered:", registration.scope);
-            })
-            .catch(function (error) {
-              console.error("ParkGrid service worker registration failed:", error);
+            registration.update().catch(function (error) {
+              console.log("Website SW update check:", error);
             });
-        });
-      }
-    })();
-  </script>
+          })
+          .catch(function (error) {
+            console.error(
+              "ParkGrid website service worker registration failed:",
+              error
+            );
+          });
+      });
+    }
+  })();
+</script>
+``` 
+  
 </body>
 </html>
