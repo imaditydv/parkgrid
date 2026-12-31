@@ -1,99 +1,69 @@
 
-const CACHE_NAME = 'parkgrid-shell-v2';
+const CACHE_NAME = "parkgrid-app-v2";
 
-const APP_SHELL = [
-  './',
-  './index.html',
-  './manifest.json',
-  './css/tokens.css',
-  './css/style.css',
-  './css/animations.css',
-  './js/theme.js',
-  './js/firebase.js',
-  './js/scene3d.js',
-  './js/map3d.js',
-  './js/booking.js',
-  './js/host.js',
-  './js/app.js'
+const APP_FILES = [
+  "./",
+  "./index.html",
+  "./app.css",
+  "./app.js",
+  "./manifest.json"
 ];
 
-self.addEventListener('install', event => {
+// INSTALL
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
-      await Promise.all(
-        APP_SHELL.map(async url => {
-          try {
-            await cache.add(url);
-          } catch (error) {
-            console.warn('Cache skipped:', url);
-          }
-        })
-      );
-    })
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
   );
-
-  self.skipWaiting();
 });
 
-self.addEventListener('activate', event => {
+// ACTIVATE
+self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith('parkgrid-') && key !== CACHE_NAME)
+          .filter(key => key.startsWith("parkgrid-app-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', event => {
+// FETCH
+self.addEventListener("fetch", event => {
+
   const request = event.request;
 
-  if (request.method !== 'GET') return;
+  if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put('./index.html', copy)
-          );
-          return response;
-        })
-        .catch(async () => {
-          return (
-            await caches.match(request)
-          ) || (
-            await caches.match('./index.html')
-          );
-        })
-    );
-
-    return;
-  }
-
   event.respondWith(
     caches.match(request).then(cached => {
-      const network = fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache =>
-              cache.put(request, copy)
-            );
-          }
-          return response;
-        });
+
+      const network = fetch(request).then(response => {
+
+        if (response && response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, copy);
+          });
+        }
+
+        return response;
+
+      });
 
       return cached || network;
+
+    }).catch(() => {
+      return caches.match("./index.html");
     })
   );
+
 });
