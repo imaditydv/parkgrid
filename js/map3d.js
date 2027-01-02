@@ -20,9 +20,7 @@
     { name: 'Sector 18, Noida', sub: 'Uttar Pradesh • 201301', lat: 28.5706, lng: 77.3261, zoom: 14 },
     { name: 'India Overview', sub: 'All Cities', lat: 22.5937, lng: 78.9629, zoom: 4.5 }
   ];
-
-  function buildStyle(mode) {
-    
+  
 function buildStyle(mode) {
   const styles = {
     streets: {
