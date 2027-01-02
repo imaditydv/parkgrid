@@ -2,187 +2,351 @@
 document.addEventListener("DOMContentLoaded", () => {
   const container = document.querySelector(".parking-scene");
 
-  if (!container || !window.THREE) return;
-
-  container.innerHTML = "";
+  if (!container || !window.THREE) {
+    console.warn("ParkGrid 3D scene: container or Three.js missing.");
+    return;
+  }
 
   const THREE = window.THREE;
 
+  // Remove previous canvas
+  container.innerHTML = "";
+
+  // ==============================
+  // SCENE
+  // ==============================
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x071410);
-  scene.fog = new THREE.Fog(0x071410, 18, 38);
+  scene.fog = new THREE.Fog(0x071410, 25, 65);
 
   const camera = new THREE.PerspectiveCamera(
     42,
     container.clientWidth / container.clientHeight,
     0.1,
-    100
+    150
   );
-
- camera.position.set(8, 8, 11);
-  camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
-    alpha: true
+    alpha: false
   });
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  if ("outputColorSpace" in renderer) {
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+  } else {
+    renderer.outputEncoding = THREE.sRGBEncoding;
+  }
+
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.35;
 
   renderer.domElement.className = "parkgrid-three-canvas";
+  renderer.domElement.style.display = "block";
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+
   container.appendChild(renderer.domElement);
 
-  // Lighting
- scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  // ==============================
+  // CAMERA CONTROLS
+  // ==============================
 
- const mainLight = new THREE.DirectionalLight(0xffffff, 3.5);
-  mainLight.position.set(7, 12, 8);
+  let theta = 0.65;
+  let phi = 1.05;
+  let radius = 19;
+
+  const target = new THREE.Vector3(0, 0.2, 0);
+
+  function updateCamera() {
+    phi = Math.max(0.35, Math.min(1.35, phi));
+
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta)
+    );
+
+    camera.lookAt(target);
+  }
+
+  updateCamera();
+
+  let dragging = false;
+  let previousX = 0;
+  let previousY = 0;
+  let pointerMoved = false;
+
+  renderer.domElement.addEventListener("pointerdown", event => {
+    dragging = true;
+    pointerMoved = false;
+
+    previousX = event.clientX;
+    previousY = event.clientY;
+
+    renderer.domElement.setPointerCapture(event.pointerId);
+    renderer.domElement.style.cursor = "grabbing";
+  });
+
+  renderer.domElement.addEventListener("pointermove", event => {
+    if (!dragging) return;
+
+    const dx = event.clientX - previousX;
+    const dy = event.clientY - previousY;
+
+    if (Math.abs(dx) + Math.abs(dy) > 3) {
+      pointerMoved = true;
+    }
+
+    theta -= dx * 0.006;
+    phi += dy * 0.004;
+
+    previousX = event.clientX;
+    previousY = event.clientY;
+
+    updateCamera();
+  });
+
+  function stopDragging() {
+    dragging = false;
+    renderer.domElement.style.cursor = "grab";
+  }
+
+  renderer.domElement.addEventListener("pointerup", stopDragging);
+  renderer.domElement.addEventListener("pointercancel", stopDragging);
+
+  renderer.domElement.addEventListener("wheel", event => {
+    event.preventDefault();
+
+    radius += event.deltaY * 0.012;
+    radius = Math.max(11, Math.min(30, radius));
+
+    updateCamera();
+  }, { passive: false });
+
+  renderer.domElement.addEventListener("dblclick", () => {
+    theta = 0.65;
+    phi = 1.05;
+    radius = 19;
+    updateCamera();
+  });
+
+  renderer.domElement.style.cursor = "grab";
+  renderer.domElement.style.touchAction = "none";
+
+  // ==============================
+  // LIGHTING
+  // ==============================
+
+  scene.add(new THREE.HemisphereLight(0xdfffea, 0x14232d, 2.0));
+
+  const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(ambient);
+
+  const mainLight = new THREE.DirectionalLight(0xffffff, 3.0);
+  mainLight.position.set(8, 15, 9);
   mainLight.castShadow = true;
   mainLight.shadow.mapSize.set(2048, 2048);
+  mainLight.shadow.camera.left = -15;
+  mainLight.shadow.camera.right = 15;
+  mainLight.shadow.camera.top = 15;
+  mainLight.shadow.camera.bottom = -15;
   scene.add(mainLight);
 
-  const greenLight = new THREE.PointLight(0x10b981, 35, 18);
-  greenLight.position.set(-6, 5, -4);
+  const greenLight = new THREE.PointLight(0x10b981, 65, 22);
+  greenLight.position.set(-7, 5, -3);
   scene.add(greenLight);
 
-  const blueLight = new THREE.PointLight(0x2563eb, 22, 15);
-  blueLight.position.set(6, 4, 5);
-  scene.add(blueLight);
+  const purpleLight = new THREE.PointLight(0x8b5cf6, 45, 20);
+  purpleLight.position.set(7, 5, -2);
+  scene.add(purpleLight);
 
-  // Materials
+  // ==============================
+  // MATERIALS
+  // ==============================
+
   const floorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x172a30,
-    roughness: 0.82
+    color: 0x172b2b,
+    roughness: 0.72,
+    metalness: 0.18
   });
 
   const roadMaterial = new THREE.MeshStandardMaterial({
-    color: 0x253440,
-    roughness: 0.9
+    color: 0x26343d,
+    roughness: 0.85
   });
 
-  const greenLine = new THREE.MeshStandardMaterial({
+  const lineMaterial = new THREE.MeshStandardMaterial({
     color: 0x10b981,
-    emissive: 0x064e3b,
-    emissiveIntensity: 0.8
+    emissive: 0x047857,
+    emissiveIntensity: 1.2
   });
 
-  // Main parking floor
+  // ==============================
+  // FLOOR
+  // ==============================
+
   const floor = new THREE.Mesh(
-    new THREE.BoxGeometry(17, 0.35, 12),
+    new THREE.BoxGeometry(20, 0.4, 15),
     floorMaterial
   );
 
-  floor.position.y = -0.2;
+  floor.position.y = -0.25;
   floor.receiveShadow = true;
   scene.add(floor);
 
   const road = new THREE.Mesh(
-    new THREE.BoxGeometry(16, 0.06, 3.5),
+    new THREE.BoxGeometry(19, 0.08, 3.3),
     roadMaterial
   );
 
-  road.position.set(0, 0.01, 3.7);
+  road.position.set(0, 0.01, 5.1);
   road.receiveShadow = true;
   scene.add(road);
 
-  // Parking bay lines
-  function addLine(x1, z1, x2, z2, color = 0x10b981) {
-    const points = [
-      new THREE.Vector3(x1, 0.02, z1),
-      new THREE.Vector3(x2, 0.02, z2)
-    ];
+  // ==============================
+  // PARKING BAY LINES
+  // ==============================
 
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  function addBoxLine(x1, z1, x2, z2, color = 0x10b981) {
+    const dx = x2 - x1;
+    const dz = z2 - z1;
 
-    const material = new THREE.LineBasicMaterial({
+    const length = Math.sqrt(dx * dx + dz * dz);
+
+    const material = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
       opacity: 0.95
     });
 
-    scene.add(new THREE.Line(geometry, material));
+    const line = new THREE.Mesh(
+      new THREE.BoxGeometry(length, 0.035, 0.045),
+      material
+    );
+
+    line.position.set(
+      (x1 + x2) / 2,
+      0.035,
+      (z1 + z2) / 2
+    );
+
+    line.rotation.y = -Math.atan2(dz, dx);
+
+    scene.add(line);
   }
 
-  // Car factory
-  function createCar(color, x, z, occupied = false) {
+  const positions = [-6, -2, 2, 6];
+
+  positions.forEach((x, index) => {
+    const color = index === 3 ? 0xef4444 : 0x10b981;
+
+    addBoxLine(x - 1.85, -4.2, x - 1.85, 2.8, color);
+    addBoxLine(x + 1.85, -4.2, x + 1.85, 2.8, color);
+    addBoxLine(x - 1.85, -4.2, x + 1.85, -4.2, color);
+  });
+
+  // ==============================
+  // CAR FACTORY
+  // ==============================
+
+  const interactiveCars = [];
+
+  function createCar(color, x, z, index) {
     const car = new THREE.Group();
 
-    const bodyMaterial = new THREE.MeshPhysicalMaterial({
+    const paint = new THREE.MeshPhysicalMaterial({
       color,
-      metalness: 0.55,
-      roughness: 0.28,
+      metalness: 0.62,
+      roughness: 0.22,
       clearcoat: 1,
-      clearcoatRoughness: 0.15
+      clearcoatRoughness: 0.12
     });
 
-    const glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x183b55,
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: 0x142f43,
       metalness: 0.25,
       roughness: 0.12,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.88
     });
 
+    const black = new THREE.MeshStandardMaterial({
+      color: 0x101820,
+      roughness: 0.65
+    });
+
+    const chrome = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.9,
+      roughness: 0.22
+    });
+
+    const headlightMaterial = new THREE.MeshBasicMaterial({
+      color: 0xe0f2fe
+    });
+
+    // Main body
     const body = new THREE.Mesh(
-      new THREE.BoxGeometry(1.65, 0.55, 3.35),
-      bodyMaterial
+      new THREE.BoxGeometry(1.75, 0.58, 3.55),
+      paint
     );
 
-    body.position.y = 0.65;
+    body.position.y = 0.7;
     body.castShadow = true;
     car.add(body);
 
+    // Upper cabin
     const cabin = new THREE.Mesh(
-      new THREE.BoxGeometry(1.35, 0.55, 1.75),
-      glassMaterial
+      new THREE.BoxGeometry(1.43, 0.57, 1.95),
+      glass
     );
 
-    cabin.position.set(0, 1.16, -0.1);
+    cabin.position.set(0, 1.22, -0.12);
     cabin.castShadow = true;
     car.add(cabin);
 
     // Roof
     const roof = new THREE.Mesh(
-      new THREE.BoxGeometry(1.28, 0.08, 1.65),
-      bodyMaterial
+      new THREE.BoxGeometry(1.38, 0.10, 1.85),
+      paint
     );
 
-    roof.position.set(0, 1.45, -0.1);
+    roof.position.set(0, 1.51, -0.12);
     car.add(roof);
 
-    // Wheels
-    const wheelMaterial = new THREE.MeshStandardMaterial({
-      color: 0x10151d,
-      roughness: 0.8
+    // Front and rear bumpers
+    [-1.83, 1.83].forEach(z => {
+      const bumper = new THREE.Mesh(
+        new THREE.BoxGeometry(1.68, 0.18, 0.16),
+        black
+      );
+
+      bumper.position.set(0, 0.47, z);
+      car.add(bumper);
     });
 
-    const rimMaterial = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.8,
-      roughness: 0.3
-    });
-
-    [-1.05, 1.05].forEach(zPos => {
-      [-0.84, 0.84].forEach(xPos => {
+    // Wheels and rims
+    [-1.12, 1.12].forEach(z => {
+      [-0.91, 0.91].forEach(xPos => {
         const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.32, 0.32, 0.2, 24),
-          wheelMaterial
+          new THREE.CylinderGeometry(0.34, 0.34, 0.22, 32),
+          black
         );
 
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(xPos, 0.38, zPos);
+        wheel.position.set(xPos, 0.42, z);
         wheel.castShadow = true;
         car.add(wheel);
 
         const rim = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.16, 0.16, 0.21, 16),
-          rimMaterial
+          new THREE.CylinderGeometry(0.19, 0.19, 0.235, 24),
+          chrome
         );
 
         rim.rotation.z = Math.PI / 2;
@@ -192,100 +356,179 @@ renderer.toneMappingExposure = 1.25;
     });
 
     // Headlights
-    const headlightMaterial = new THREE.MeshBasicMaterial({
-      color: 0xe0f2fe
-    });
+    const headlights = [];
 
-    [-0.52, 0.52].forEach(offset => {
+    [-0.57, 0.57].forEach(offset => {
       const light = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.12, 0.06)
+        new THREE.BoxGeometry(0.39, 0.14, 0.07),
         headlightMaterial
       );
 
-      light.position.set(offset, 0.72, 1.7);
+      light.position.set(offset, 0.76, 1.80);
+      car.add(light);
+      headlights.push(light);
+    });
+
+    // Rear lights
+    const rearMaterial = new THREE.MeshBasicMaterial({
+      color: 0xef4444
+    });
+
+    [-0.57, 0.57].forEach(offset => {
+      const light = new THREE.Mesh(
+        new THREE.BoxGeometry(0.35, 0.13, 0.06),
+        rearMaterial
+      );
+
+      light.position.set(offset, 0.76, -1.80);
       car.add(light);
     });
 
-    car.scale.set(1.25, 1.2, 1.25);
+    // Side mirrors
+    [-1, 1].forEach(side => {
+      const mirror = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.17, 0.3),
+        paint
+      );
+
+      mirror.position.set(side * 0.93, 1.10, 0.45);
+      car.add(mirror);
+    });
+
+    // Car scale and placement
+    car.scale.set(1.15, 1.15, 1.15);
     car.position.set(x, 0, z);
     car.rotation.y = Math.PI;
 
     scene.add(car);
+
+    interactiveCars.push({
+      object: car,
+      headlights,
+      active: false,
+      index
+    });
+
     return car;
   }
 
-  // Four demonstration parking bays
-  const positions = [-6, -2, 2, 6];
+  // Four demonstration cars
+  const carColors = [
+    0x10b981,
+    0xcbd5e1,
+    0x8b5cf6,
+    0x334155
+  ];
 
   positions.forEach((x, index) => {
-    const color = index === 0
-      ? 0x10b981
-      : index === 1
-      ? 0xcbd5e1
-      : index === 2
-      ? 0x8b5cf6
-      : 0x475569;
-
-    const lineColor = index === 3 ? 0xef4444 : 0x10b981;
-
-    addLine(x - 1.05, -3.5, x - 1.05, 2, lineColor);
-    addLine(x + 1.05, -3.5, x + 1.05, 2, lineColor);
-    addLine(x - 1.05, -3.5, x + 1.05, -3.5, lineColor);
-
-    createCar(color, x, -0.7);
+    createCar(carColors[index], x, -0.65, index);
   });
 
-  // Road centre markings
-  for (let x = -7; x < 7; x += 2.2) {
+  // ==============================
+  // ROAD MARKINGS
+  // ==============================
+
+  for (let x = -8; x <= 8; x += 2.4) {
     const dash = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.025, 0.08),
+      new THREE.BoxGeometry(1.2, 0.035, 0.10),
       new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
     );
 
-    dash.position.set(x, 0.07, 3.7);
+    dash.position.set(x, 0.08, 5.1);
     scene.add(dash);
   }
 
-  // Floor grid
-  const grid = new THREE.GridHelper(17, 24, 0x16866b, 0x174438);
-  grid.position.y = 0.01;
-  scene.add(grid);
+  // ==============================
+  // DECORATIVE LIGHT POSTS
+  // ==============================
 
-  // Drag to rotate the 3D camera
-  let dragging = false;
-  let previousX = 0;
-  let previousY = 0;
-  let rotationY = 0;
-  let rotationX = 0;
+  function createLightPost(x, z) {
+    const poleMaterial = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      metalness: 0.8,
+      roughness: 0.3
+    });
 
-  renderer.domElement.addEventListener("pointerdown", event => {
-    dragging = true;
-    previousX = event.clientX;
-    previousY = event.clientY;
-    renderer.domElement.setPointerCapture(event.pointerId);
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.07, 0.09, 3.4, 12),
+      poleMaterial
+    );
+
+    pole.position.set(x, 1.7, z);
+    pole.castShadow = true;
+    scene.add(pole);
+
+    const lamp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, 0.13, 0.35),
+      new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
+    );
+
+    lamp.position.set(x, 3.42, z);
+    scene.add(lamp);
+
+    const glow = new THREE.PointLight(0x10b981, 12, 8);
+    glow.position.set(x, 3.1, z);
+    scene.add(glow);
+  }
+
+  createLightPost(-9, -5);
+  createLightPost(9, -5);
+
+  // ==============================
+  // INTERACTIVE CAR CLICK
+  // ==============================
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  renderer.domElement.addEventListener("click", event => {
+    if (pointerMoved) return;
+
+    const rect = renderer.domElement.getBoundingClientRect();
+
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+
+    const clickableObjects = [];
+
+    interactiveCars.forEach(car => {
+      car.object.traverse(child => {
+        if (child.isMesh) clickableObjects.push(child);
+      });
+    });
+
+    const hits = raycaster.intersectObjects(clickableObjects, false);
+
+    if (!hits.length) return;
+
+    const clicked = interactiveCars.find(car => {
+      let parent = hits[0].object;
+
+      while (parent) {
+        if (parent === car.object) return true;
+        parent = parent.parent;
+      }
+
+      return false;
+    });
+
+    if (!clicked) return;
+
+    clicked.active = !clicked.active;
+
+    clicked.headlights.forEach(light => {
+      light.material.color.set(
+        clicked.active ? 0x10b981 : 0xe0f2fe
+      );
+    });
   });
 
-  renderer.domElement.addEventListener("pointermove", event => {
-    if (!dragging) return;
+  // ==============================
+  // RESIZE
+  // ==============================
 
-    rotationY += (event.clientX - previousX) * 0.006;
-    rotationX += (event.clientY - previousY) * 0.003;
-
-    rotationX = Math.max(-0.25, Math.min(0.35, rotationX));
-
-    previousX = event.clientX;
-    previousY = event.clientY;
-  });
-
-  renderer.domElement.addEventListener("pointerup", () => {
-    dragging = false;
-  });
-
-  renderer.domElement.addEventListener("pointercancel", () => {
-    dragging = false;
-  });
-
-  // Responsive resize
   function resizeScene() {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -294,24 +537,25 @@ renderer.toneMappingExposure = 1.25;
 
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+
     renderer.setSize(width, height);
   }
 
   const observer = new ResizeObserver(resizeScene);
   observer.observe(container);
 
-  // Animation
+  window.addEventListener("resize", resizeScene);
+
+  // ==============================
+  // ANIMATION LOOP
+  // ==============================
+
   function animate() {
     requestAnimationFrame(animate);
-
-    camera.position.x = 10 + Math.sin(rotationY) * 3;
-    camera.position.y = 11 + rotationX * 8;
-    camera.lookAt(0, 0, 0);
-
     renderer.render(scene, camera);
   }
 
   animate();
 
-  console.log("ParkGrid 3D parking environment initialized.");
+  console.log("ParkGrid premium interactive 3D scene loaded.");
 });
