@@ -113,7 +113,24 @@
     if (analyticsProgress) {
       analyticsProgress.style.width = `${availabilityPercent}%`;
     } 
-    
+    const barAvailable = document.getElementById('analytics-bar-available');
+const barUnavailable = document.getElementById('analytics-bar-unavailable');
+
+const barAvailableValue = document.getElementById('analytics-bar-available-value');
+const barUnavailableValue = document.getElementById('analytics-bar-unavailable-value');
+const barTotal = document.getElementById('analytics-bar-total');
+
+if (barAvailable) {
+  barAvailable.style.width = `${availabilityPercent}%`;
+}
+
+if (barUnavailable) {
+  barUnavailable.style.width = `${totalSpots > 0 ? 100 - availabilityPercent : 0}%`;
+}
+
+if (barAvailableValue) barAvailableValue.textContent = availableSpots;
+if (barUnavailableValue) barUnavailableValue.textContent = unavailableSpots;
+if (barTotal) barTotal.textContent = `${totalSpots} spots`;
     if (!listEl) return;
 
     const center = window.ParkGridMap.getCenter();
