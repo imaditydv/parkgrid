@@ -1,5 +1,5 @@
-```js
-const CACHE_NAME = "parkgrid-website-v3";
+
+const CACHE_NAME = "parkgrid-website-v4";
 
 const APP_URL = "/app/";
 
@@ -47,7 +47,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(new Request(request, { cache: "no-store" }))
       .then(response => {
         if (response && response.ok) {
           const copy = response.clone();
@@ -72,4 +72,3 @@ self.addEventListener("fetch", event => {
       })
   );
 });
-```
