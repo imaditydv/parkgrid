@@ -517,6 +517,7 @@
         </div>
       </div>
     </section>
+
 <!-- PARKGRID LIVE ANALYTICS -->
 <section class="section analytics-section" id="parking-analytics">
   <div class="container">
@@ -525,9 +526,9 @@
       <div>
         <span class="section-kicker">PARKGRID INTELLIGENCE</span>
         <h2>Live Parking Analytics</h2>
-        <p class="muted">A snapshot of the ParkGrid parking network.</p>
+        <p class="muted">Real-time visibility across your parking network.</p>
       </div>
-      <span class="analytics-status"><i></i> CURRENT DATA</span>
+      <span class="analytics-status"><i></i> LIVE NETWORK</span>
     </div>
 
     <div class="analytics-stats">
@@ -535,7 +536,7 @@
         <span class="analytics-symbol">⌖</span>
         <span>Total Parking Spots</span>
         <strong id="analytics-total">0</strong>
-        <small>Listed on ParkGrid</small>
+        <small>Registered locations</small>
       </article>
 
       <article class="analytics-stat">
@@ -547,27 +548,28 @@
 
       <article class="analytics-stat">
         <span class="analytics-symbol red">●</span>
-        <span>Unavailable</span>
+        <span>Occupied / Unavailable</span>
         <strong id="analytics-unavailable">0</strong>
-        <small>Not currently available</small>
+        <small>Currently unavailable</small>
       </article>
 
       <article class="analytics-stat">
         <span class="analytics-symbol purple">↗</span>
         <span>Total Bookings</span>
         <strong id="analytics-bookings">0</strong>
-        <small>Recorded bookings</small>
+        <small>Recorded reservations</small>
       </article>
     </div>
 
-    <div class="analytics-bottom">
-      <article class="analytics-panel">
+    <div class="analytics-dashboard-grid">
+
+      <article class="analytics-panel analytics-distribution">
         <div class="analytics-panel-heading">
           <div>
             <span class="section-kicker">AVAILABILITY OVERVIEW</span>
             <h3>Parking Distribution</h3>
           </div>
-          <span class="analytics-tag">Spot Statistics</span>
+          <span class="analytics-tag">LIVE DATA</span>
         </div>
 
         <div class="analytics-chart-layout">
@@ -599,34 +601,120 @@
         <div class="analytics-track">
           <span id="analytics-progress"></span>
         </div>
-        <p class="analytics-note">
-          Statistics are calculated from the current parking records.
-        </p>
+        <p class="analytics-note">Distribution calculated from current parking records.</p>
       </article>
 
-      <article class="analytics-panel analytics-network">
-        <span class="section-kicker">NETWORK OVERVIEW</span>
-        <h3>ParkGrid at a glance</h3>
-        <p>Explore the current availability of parking spaces across the network.</p>
-
-        <div class="network-row">
-          <span><i class="legend-green"></i> Ready to book</span>
-          <strong id="analytics-ready">0</strong>
+      <article class="analytics-panel analytics-bars-panel">
+        <div class="analytics-panel-heading">
+          <div>
+            <span class="section-kicker">NETWORK CAPACITY</span>
+            <h3>Availability Breakdown</h3>
+          </div>
+          <span class="analytics-tag">SPOT COUNT</span>
         </div>
 
-        <div class="network-row">
-          <span><i class="legend-red"></i> Unavailable</span>
-          <strong id="analytics-busy">0</strong>
+        <div class="analytics-bars">
+          <div class="analytics-bar-row">
+            <div class="analytics-bar-label">
+              <span>Available spaces</span>
+              <strong id="analytics-bar-available-value">0</strong>
+            </div>
+            <div class="analytics-bar-track">
+              <span id="analytics-bar-available"></span>
+            </div>
+          </div>
+
+          <div class="analytics-bar-row">
+            <div class="analytics-bar-label">
+              <span>Unavailable spaces</span>
+              <strong id="analytics-bar-unavailable-value">0</strong>
+            </div>
+            <div class="analytics-bar-track">
+              <span id="analytics-bar-unavailable"></span>
+            </div>
+          </div>
         </div>
 
-        <div class="network-footer">
-          ↗ Powered by ParkGrid parking records
+        <div class="analytics-bar-footer">
+          <span>Live parking inventory</span>
+          <strong id="analytics-bar-total">0 spots</strong>
         </div>
       </article>
+
+    </div>
+
+    <article class="analytics-panel analytics-3d-panel">
+      <div class="analytics-panel-heading">
+        <div>
+          <span class="section-kicker">PARKGRID 3D VISUALIZATION</span>
+          <h3>Smart Parking Environment</h3>
+          <p class="muted">Illustrative 3D view of a smart parking facility.</p>
+        </div>
+        <span class="analytics-tag">3D VIEW</span>
+      </div>
+
+      <div class="parking-scene">
+        <div class="scene-glow"></div>
+        <div class="scene-grid"></div>
+
+        <div class="scene-building">
+          <span>PARKGRID</span>
+          <small>SMART PARKING</small>
+        </div>
+
+        <div class="scene-road">
+          <div class="scene-lane"></div>
+
+          <div class="scene-bay bay-one">
+            <span>P01</span>
+            <div class="scene-car car-green">
+              <i></i><b></b><em></em>
+            </div>
+          </div>
+
+          <div class="scene-bay bay-two">
+            <span>P02</span>
+            <div class="scene-car car-silver">
+              <i></i><b></b><em></em>
+            </div>
+          </div>
+
+          <div class="scene-bay bay-three">
+            <span>P03</span>
+            <div class="scene-car car-purple">
+              <i></i><b></b><em></em>
+            </div>
+          </div>
+
+          <div class="scene-bay bay-four">
+            <span>P04</span>
+            <div class="scene-car car-dark">
+              <i></i><b></b><em></em>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-caption">
+          <span class="scene-live-dot"></span>
+          PARKING SIMULATION
+        </div>
+      </div>
+
+      <div class="scene-legend">
+        <span><i class="legend-green"></i> Available bay</span>
+        <span><i class="legend-red"></i> Unavailable bay</span>
+        <span>Illustrative scene — not live vehicle tracking</span>
+      </div>
+    </article>
+
+    <div class="analytics-network-footer">
+      <span>✦ ParkGrid Intelligence</span>
+      <span>Powered by current parking records</span>
     </div>
 
   </div>
 </section>
+
     <!-- How It Works -->
     <section class="section" id="how-it-works">
       <div class="container">
