@@ -517,7 +517,116 @@
         </div>
       </div>
     </section>
+<!-- PARKGRID LIVE ANALYTICS -->
+<section class="section analytics-section" id="parking-analytics">
+  <div class="container">
 
+    <div class="section-head analytics-heading">
+      <div>
+        <span class="section-kicker">PARKGRID INTELLIGENCE</span>
+        <h2>Live Parking Analytics</h2>
+        <p class="muted">A snapshot of the ParkGrid parking network.</p>
+      </div>
+      <span class="analytics-status"><i></i> CURRENT DATA</span>
+    </div>
+
+    <div class="analytics-stats">
+      <article class="analytics-stat">
+        <span class="analytics-symbol">⌖</span>
+        <span>Total Parking Spots</span>
+        <strong id="analytics-total">0</strong>
+        <small>Listed on ParkGrid</small>
+      </article>
+
+      <article class="analytics-stat">
+        <span class="analytics-symbol green">✓</span>
+        <span>Available Now</span>
+        <strong id="analytics-available">0</strong>
+        <small>Ready to book</small>
+      </article>
+
+      <article class="analytics-stat">
+        <span class="analytics-symbol red">●</span>
+        <span>Unavailable</span>
+        <strong id="analytics-unavailable">0</strong>
+        <small>Not currently available</small>
+      </article>
+
+      <article class="analytics-stat">
+        <span class="analytics-symbol purple">↗</span>
+        <span>Total Bookings</span>
+        <strong id="analytics-bookings">0</strong>
+        <small>Recorded bookings</small>
+      </article>
+    </div>
+
+    <div class="analytics-bottom">
+      <article class="analytics-panel">
+        <div class="analytics-panel-heading">
+          <div>
+            <span class="section-kicker">AVAILABILITY OVERVIEW</span>
+            <h3>Parking Distribution</h3>
+          </div>
+          <span class="analytics-tag">Spot Statistics</span>
+        </div>
+
+        <div class="analytics-chart-layout">
+          <div class="analytics-donut" id="analytics-donut">
+            <div class="analytics-donut-inner">
+              <strong id="analytics-percent">0%</strong>
+              <span>Available</span>
+            </div>
+          </div>
+
+          <div class="analytics-legend">
+            <div>
+              <i class="legend-green"></i>
+              <span>Available</span>
+              <strong id="analytics-available-legend">0</strong>
+            </div>
+            <div>
+              <i class="legend-red"></i>
+              <span>Unavailable</span>
+              <strong id="analytics-unavailable-legend">0</strong>
+            </div>
+            <div class="analytics-total-line">
+              <span>Total spots</span>
+              <strong id="analytics-total-legend">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="analytics-track">
+          <span id="analytics-progress"></span>
+        </div>
+        <p class="analytics-note">
+          Statistics are calculated from the current parking records.
+        </p>
+      </article>
+
+      <article class="analytics-panel analytics-network">
+        <span class="section-kicker">NETWORK OVERVIEW</span>
+        <h3>ParkGrid at a glance</h3>
+        <p>Explore the current availability of parking spaces across the network.</p>
+
+        <div class="network-row">
+          <span><i class="legend-green"></i> Ready to book</span>
+          <strong id="analytics-ready">0</strong>
+        </div>
+
+        <div class="network-row">
+          <span><i class="legend-red"></i> Unavailable</span>
+          <strong id="analytics-busy">0</strong>
+        </div>
+
+        <div class="network-footer">
+          ↗ Powered by ParkGrid parking records
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>
     <!-- How It Works -->
     <section class="section" id="how-it-works">
       <div class="container">
