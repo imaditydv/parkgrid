@@ -138,11 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderer.domElement.style.cursor = "grab";
   renderer.domElement.style.touchAction = "none";
 
-  // ==============================
-  // LIGHTING
-  // ==============================
 
- 
   // ==============================
   // PREMIUM COLOUR LIGHTING
   // ==============================
@@ -191,9 +187,6 @@ document.addEventListener("DOMContentLoaded", () => {
     emissiveIntensity: 1.2
   });
 
-  // ==============================
-  // FLOOR
-  // ==============================
 
   
   // ==============================
@@ -209,6 +202,48 @@ document.addEventListener("DOMContentLoaded", () => {
     color: 0x174c2c,
     roughness: 1
   });
+
+  // ==============================
+  // COMPLETE GARDEN GROUND + PARKING
+  // ==============================
+
+  // Large green landscape base
+  const landscape = new THREE.Mesh(
+    new THREE.PlaneGeometry(38, 28),
+    darkGrass
+  );
+
+  landscape.rotation.x = -Math.PI / 2;
+  landscape.position.y = -0.49;
+  landscape.receiveShadow = true;
+  scene.add(landscape);
+
+  // Proper parking platform
+  const parkingPlatform = new THREE.Mesh(
+    new THREE.BoxGeometry(20, 0.4, 15),
+    floorMaterial
+  );
+
+  parkingPlatform.position.set(0, -0.2, 0);
+  parkingPlatform.receiveShadow = true;
+  parkingPlatform.castShadow = true;
+  scene.add(parkingPlatform);
+
+  // Road
+  const road = new THREE.Mesh(
+    new THREE.BoxGeometry(19, 0.08, 3.3),
+    roadMaterial
+  );
+
+  road.position.set(0, 0.045, 5.1);
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // Garden around parking platform
+  addGardenPatch(0, -9.5, 22, 3, grassMaterial);
+  addGardenPatch(0, 9.5, 22, 3, grassMaterial);
+  addGardenPatch(-11, 0, 3, 17, darkGrass);
+  addGardenPatch(11, 0, 3, 17, darkGrass);
 
   // Garden lawn
   function addGardenPatch(x, z, width, depth, material) {
@@ -283,11 +318,10 @@ document.addEventListener("DOMContentLoaded", () => {
     scene.add(upperLeaves);
   }
 
-  addTree(-8.5, -5.8);
-  addTree(8.5, -5.8);
-  addTree(-9.1, 4.5);
-  addTree(9.1, 4.5);
-
+ addTree(-11.5, -9);
+addTree(11.5, -9);
+addTree(-11.5, 9);
+addTree(11.5, 9);
   // ==============================
   // PARKING BAY LINES
   // ==============================
