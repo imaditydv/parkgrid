@@ -198,7 +198,7 @@ renderer.toneMappingExposure = 1.25;
 
     [-0.52, 0.52].forEach(offset => {
       const light = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.12, 0.06
+        new THREE.BoxGeometry(0.35, 0.12, 0.06)
         headlightMaterial
       );
 
