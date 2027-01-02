@@ -2210,3 +2210,297 @@ html[data-theme="light"] .spot-host-name {
   font-weight: 800;
   flex-shrink: 0;
 }
+
+/* ==========================================
+   PARKGRID — PREMIUM 3D PARKING SCENE V2
+========================================== */
+
+.parking-scene {
+  min-height: 430px;
+  border-radius: 24px;
+  border-color: rgba(52, 211, 153, .32);
+  background:
+    radial-gradient(ellipse at 50% 65%, rgba(16,185,129,.19), transparent 48%),
+    radial-gradient(ellipse at 50% 5%, rgba(59,130,246,.13), transparent 45%),
+    linear-gradient(145deg, #061410, #101c26 55%, #080e18);
+  perspective: 1100px;
+}
+
+.scene-glow {
+  width: 420px;
+  height: 300px;
+  background: rgba(16, 185, 129, .15);
+  filter: blur(85px);
+}
+
+.scene-grid {
+  opacity: .24;
+  background-size: 45px 45px;
+  transform: perspective(500px) rotateX(58deg) scale(1.65);
+}
+
+.scene-building {
+  top: 28px;
+  padding: 13px 25px;
+  min-width: 180px;
+  border: 1px solid rgba(52,211,153,.32);
+  border-radius: 13px;
+  background: linear-gradient(135deg,rgba(16,185,129,.14),rgba(15,23,42,.72));
+  box-shadow:
+    0 0 30px rgba(16,185,129,.12),
+    inset 0 1px rgba(255,255,255,.08);
+  text-shadow: 0 0 18px rgba(52,211,153,.65);
+}
+
+.scene-building span {
+  font-size: 20px;
+}
+
+.scene-building small {
+  color: #a7f3d0;
+}
+
+/* Parking platform */
+.scene-road {
+  bottom: -100px;
+  width: min(820px, 96%);
+  height: 330px;
+  border: 2px solid rgba(148,163,184,.4);
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, transparent 49.8%, rgba(255,255,255,.48) 50%, transparent 50.2%),
+    linear-gradient(180deg, #273747, #111e2b 65%, #0b1520);
+  box-shadow:
+    0 -15px 45px rgba(0,0,0,.35),
+    inset 0 2px 0 rgba(255,255,255,.08),
+    0 35px 45px rgba(0,0,0,.4);
+  transform: translateX(-50%) rotateX(55deg);
+  transform-style: preserve-3d;
+}
+
+.scene-road::before {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 52%;
+  border-top: 3px dashed rgba(226,232,240,.48);
+}
+
+.scene-road::after {
+  content: "ENTRY  →";
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(52,211,153,.5);
+}
+
+.scene-lane {
+  border-color: rgba(255,255,255,.35);
+}
+
+/* Individual parking bays */
+.scene-bay {
+  top: 20px;
+  width: 115px;
+  height: 145px;
+  border: 2px solid rgba(52,211,153,.55);
+  border-bottom: 3px solid rgba(52,211,153,.75);
+  border-radius: 8px 8px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(16,185,129,.12),
+    rgba(16,185,129,.025)
+  );
+  box-shadow:
+    inset 0 0 25px rgba(16,185,129,.08),
+    0 0 14px rgba(16,185,129,.08);
+  transform: translateZ(5px);
+}
+
+.scene-bay span {
+  top: 8px;
+  left: 8px;
+  color: #a7f3d0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(52,211,153,.5);
+}
+
+.bay-one { left: 7%; }
+.bay-two { left: 31%; }
+.bay-three { right: 31%; }
+
+.bay-four {
+  right: 7%;
+  border-color: rgba(239,68,68,.65);
+  border-bottom-color: #fb7185;
+  background: linear-gradient(
+    180deg,
+    rgba(239,68,68,.12),
+    rgba(239,68,68,.025)
+  );
+  box-shadow: inset 0 0 25px rgba(239,68,68,.08);
+}
+
+.bay-four span {
+  color: #fda4af;
+}
+
+/* Premium car body */
+.scene-car {
+  width: 53px;
+  height: 91px;
+  border-radius: 17px 17px 12px 12px;
+  border: 1px solid rgba(255,255,255,.52);
+  transform: translateY(15px) rotateY(-8deg);
+  transform-style: preserve-3d;
+  box-shadow:
+    5px 13px 18px rgba(0,0,0,.48),
+    inset 4px 0 8px rgba(255,255,255,.24),
+    inset -4px 0 8px rgba(0,0,0,.2),
+    inset 0 2px 5px rgba(255,255,255,.3);
+  transition: transform .35s ease, filter .35s ease;
+}
+
+.scene-car:hover {
+  transform: translateY(8px) rotateY(0deg) scale(1.06);
+  filter: brightness(1.18);
+}
+
+/* Windshield and roof glass */
+.scene-car i {
+  left: 7px;
+  top: 17px;
+  width: 37px;
+  height: 43px;
+  border-radius: 12px 12px 8px 8px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.72), transparent 25%),
+    linear-gradient(145deg, #7dd3fc, #1e3a5f 48%, #0f172a);
+  border: 2px solid rgba(255,255,255,.4);
+  box-shadow:
+    inset 0 0 9px rgba(255,255,255,.22),
+    0 0 8px rgba(125,211,252,.12);
+}
+
+/* Wheels */
+.scene-car b,
+.scene-car em {
+  width: 7px;
+  height: 19px;
+  top: 24px;
+  border: 1px solid #64748b;
+  background: linear-gradient(90deg,#020617,#475569,#020617);
+  border-radius: 4px;
+  box-shadow: 0 2px 3px rgba(0,0,0,.5);
+}
+
+.scene-car b {
+  left: -6px;
+}
+
+.scene-car em {
+  right: -6px;
+}
+
+/* Headlights and front bumper */
+.scene-car::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#f8fafc,#cbd5e1,#f8fafc);
+  box-shadow: 0 0 10px rgba(255,255,255,.55);
+}
+
+.scene-car::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 7px;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(90deg,#fb7185,#fff,#fb7185);
+  box-shadow: 0 0 12px rgba(251,113,133,.5);
+}
+
+.car-green {
+  background: linear-gradient(90deg,#064e3b,#10b981 40%,#6ee7b7 52%,#047857);
+}
+
+.car-silver {
+  background: linear-gradient(90deg,#475569,#cbd5e1 45%,#f8fafc 55%,#64748b);
+}
+
+.car-purple {
+  background: linear-gradient(90deg,#4c1d95,#8b5cf6 45%,#c4b5fd 55%,#5b21b6);
+}
+
+.car-dark {
+  background: linear-gradient(90deg,#0f172a,#475569 45%,#94a3b8 55%,#1e293b);
+}
+
+/* Scene information */
+.scene-caption {
+  z-index: 3;
+  padding: 10px 14px;
+  border: 1px solid rgba(52,211,153,.24);
+  border-radius: 10px;
+  background: rgba(3,15,12,.78);
+  backdrop-filter: blur(12px);
+}
+
+.scene-legend {
+  align-items: center;
+  gap: 16px 24px;
+  padding: 20px 5px 3px;
+}
+
+.scene-legend span:last-child {
+  margin-left: auto;
+  opacity: .75;
+}
+
+@media (max-width: 700px) {
+  .parking-scene {
+    min-height: 350px;
+  }
+
+  .scene-road {
+    width: 108%;
+    bottom: -100px;
+  }
+
+  .scene-bay {
+    width: 76px;
+    height: 125px;
+  }
+
+  .bay-one { left: 5%; }
+  .bay-two { left: 28%; }
+  .bay-three { right: 28%; }
+  .bay-four { right: 5%; }
+
+  .scene-car {
+    transform: scale(.78) translateY(15px);
+  }
+
+  .scene-legend span:last-child {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-car {
+    transition: none;
+  }
+}
