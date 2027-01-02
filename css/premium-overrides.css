@@ -2185,3 +2185,28 @@ html[data-theme="light"] .spot-host-name {
   .scene-building { font-size: 14px; }
   .analytics-network-footer { flex-direction: column; }
 }
+/* FIX — TOTAL SPOTS LEGEND ALIGNMENT */
+
+.analytics-legend .analytics-total-line {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding-top: 16px;
+  margin-top: 4px;
+  border-top: 1px solid var(--pg-line);
+}
+
+.analytics-legend .analytics-total-line span {
+  color: var(--pg-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.analytics-legend .analytics-total-line strong {
+  color: var(--pg-heading);
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
