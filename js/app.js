@@ -72,6 +72,48 @@
       badge.hidden = activeCount === 0;
     }
 
+       // LIVE PARKING ANALYTICS
+    const totalSpots = allSpots.length;
+    const availableSpots = allSpots.filter(
+      spot => spot.isAvailable
+    ).length;
+    const unavailableSpots = totalSpots - availableSpots;
+    const totalBookings = bookings.length;
+
+    const availabilityPercent = totalSpots > 0
+      ? Math.round((availableSpots / totalSpots) * 100)
+      : 0;
+
+    const analyticsValues = {
+      'analytics-total': totalSpots,
+      'analytics-available': availableSpots,
+      'analytics-unavailable': unavailableSpots,
+      'analytics-bookings': totalBookings,
+      'analytics-percent': `${availabilityPercent}%`,
+      'analytics-available-legend': availableSpots,
+      'analytics-unavailable-legend': unavailableSpots,
+      'analytics-total-legend': totalSpots,
+      'analytics-ready': availableSpots,
+      'analytics-busy': unavailableSpots
+    };
+
+    Object.entries(analyticsValues).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    });
+
+    const analyticsDonut = document.getElementById('analytics-donut');
+    const analyticsProgress = document.getElementById('analytics-progress');
+
+    if (analyticsDonut) {
+      analyticsDonut.style.background =
+        `conic-gradient(#16a34a 0% ${availabilityPercent}%, #ef4444 ${availabilityPercent}% 100%)`;
+    }
+
+    if (analyticsProgress) {
+      analyticsProgress.style.width = `${availabilityPercent}%`;
+    } 
+    
     if (!listEl) return;
 
     const center = window.ParkGridMap.getCenter();
