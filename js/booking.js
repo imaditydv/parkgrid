@@ -59,7 +59,7 @@
             type="text"
             id="bk-vehicle"
             value="${e(user?.vehicle || '')}"
-            placeholder="e.g. UP 32 AB 1234"
+            placeholder="e.g. UP 62 AB 1234"
             required
           />
         </label>
