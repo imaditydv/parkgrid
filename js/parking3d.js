@@ -32,14 +32,16 @@ document.addEventListener("DOMContentLoaded", () => {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
 
   renderer.domElement.className = "parkgrid-three-canvas";
   container.appendChild(renderer.domElement);
 
   // Lighting
-  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+ scene.add(new THREE.AmbientLight(0xffffff, 1.1));
 
-  const mainLight = new THREE.DirectionalLight(0xffffff, 2.2);
+ const mainLight = new THREE.DirectionalLight(0xffffff, 3.5);
   mainLight.position.set(7, 12, 8);
   mainLight.castShadow = true;
   mainLight.shadow.mapSize.set(2048, 2048);
@@ -196,7 +198,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     [-0.52, 0.52].forEach(offset => {
       const light = new THREE.Mesh(
-        new THREE.BoxGeometry(0.35, 0.12, 0.06),
+        new THREE.BoxGeometry(0.35, 0.12, 0.06
         headlightMaterial
       );
 
@@ -204,6 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
       car.add(light);
     });
 
+    car.scale.set(1.25, 1.2, 1.25);
     car.position.set(x, 0, z);
     car.rotation.y = Math.PI;
 
