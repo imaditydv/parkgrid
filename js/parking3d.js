@@ -44,8 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
-
+ renderer.toneMappingExposure = 0.9;
   renderer.domElement.className = "parkgrid-three-canvas";
   renderer.domElement.style.display = "block";
   renderer.domElement.style.width = "100%";
@@ -143,12 +142,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // LIGHTING
   // ==============================
 
-  scene.add(new THREE.HemisphereLight(0xdfffea, 0x14232d, 2.0));
+ 
+  // ==============================
+  // PREMIUM COLOUR LIGHTING
+  // ==============================
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+  scene.add(new THREE.HemisphereLight(0xd9f5e5, 0x24352b, 1.0));
+
+  const ambient = new THREE.AmbientLight(0xffffff, 0.45);
   scene.add(ambient);
 
-  const mainLight = new THREE.DirectionalLight(0xffffff, 3.0);
+  const mainLight = new THREE.DirectionalLight(0xffffff, 2.0);
   mainLight.position.set(8, 15, 9);
   mainLight.castShadow = true;
   mainLight.shadow.mapSize.set(2048, 2048);
@@ -158,11 +162,11 @@ document.addEventListener("DOMContentLoaded", () => {
   mainLight.shadow.camera.bottom = -15;
   scene.add(mainLight);
 
-  const greenLight = new THREE.PointLight(0x10b981, 65, 22);
+  const greenLight = new THREE.PointLight(0x10b981, 18, 20);
   greenLight.position.set(-7, 5, -3);
   scene.add(greenLight);
 
-  const purpleLight = new THREE.PointLight(0x8b5cf6, 45, 20);
+  const purpleLight = new THREE.PointLight(0x8b5cf6, 12, 20);
   purpleLight.position.set(7, 5, -2);
   scene.add(purpleLight);
 
@@ -191,23 +195,98 @@ document.addEventListener("DOMContentLoaded", () => {
   // FLOOR
   // ==============================
 
-  const floor = new THREE.Mesh(
-    new THREE.BoxGeometry(20, 0.4, 15),
-    floorMaterial
-  );
+  
+  // ==============================
+  // PARKGRID LUXURY GARDEN
+  // ==============================
 
-  floor.position.y = -0.25;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  const grassMaterial = new THREE.MeshStandardMaterial({
+    color: 0x287a3c,
+    roughness: 1
+  });
 
-  const road = new THREE.Mesh(
-    new THREE.BoxGeometry(19, 0.08, 3.3),
-    roadMaterial
-  );
+  const darkGrass = new THREE.MeshStandardMaterial({
+    color: 0x174c2c,
+    roughness: 1
+  });
 
-  road.position.set(0, 0.01, 5.1);
-  road.receiveShadow = true;
-  scene.add(road);
+  // Garden lawn
+  function addGardenPatch(x, z, width, depth, material) {
+    const grass = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 0.09, depth),
+      material
+    );
+
+    grass.position.set(x, 0.025, z);
+    grass.receiveShadow = true;
+    scene.add(grass);
+  }
+
+  addGardenPatch(0, -6.25, 18, 2.1, grassMaterial);
+  addGardenPatch(-9.1, 0, 1.3, 11, darkGrass);
+  addGardenPatch(9.1, 0, 1.3, 11, darkGrass);
+
+  // Garden bushes
+  function addBush(x, z, size = 0.45) {
+    const bush = new THREE.Mesh(
+      new THREE.SphereGeometry(size, 12, 10),
+      new THREE.MeshStandardMaterial({
+        color: 0x15803d,
+        roughness: 1
+      })
+    );
+
+    bush.position.set(x, size * 0.7, z);
+    bush.scale.y = 0.75;
+    bush.castShadow = true;
+    scene.add(bush);
+  }
+
+  for (let x = -8; x <= 8; x += 1.5) {
+    addBush(x, -6.7, 0.42);
+    addBush(x + 0.6, -5.8, 0.32);
+  }
+
+  // Decorative trees
+  function addTree(x, z) {
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13, 0.19, 1.5, 10),
+      new THREE.MeshStandardMaterial({ color: 0x75452a })
+    );
+
+    trunk.position.set(x, 0.75, z);
+    trunk.castShadow = true;
+    scene.add(trunk);
+
+    const leaves = new THREE.Mesh(
+      new THREE.SphereGeometry(0.85, 16, 14),
+      new THREE.MeshStandardMaterial({
+        color: 0x16a34a,
+        roughness: 0.9
+      })
+    );
+
+    leaves.position.set(x, 1.85, z);
+    leaves.scale.set(1, 1.2, 1);
+    leaves.castShadow = true;
+    scene.add(leaves);
+
+    const upperLeaves = new THREE.Mesh(
+      new THREE.SphereGeometry(0.58, 14, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        roughness: 0.9
+      })
+    );
+
+    upperLeaves.position.set(x + 0.25, 2.35, z);
+    scene.add(upperLeaves);
+  }
+
+  addTree(-8.5, -5.8);
+  addTree(8.5, -5.8);
+  addTree(-9.1, 4.5);
+  addTree(9.1, 4.5);
 
   // ==============================
   // PARKING BAY LINES
@@ -260,13 +339,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function createCar(color, x, z, index) {
     const car = new THREE.Group();
 
-    const paint = new THREE.MeshPhysicalMaterial({
-      color,
-      metalness: 0.62,
-      roughness: 0.22,
-      clearcoat: 1,
-      clearcoatRoughness: 0.12
-    });
+   const paint = new THREE.MeshPhysicalMaterial({
+  color: color,
+  metalness: 0.38,
+  roughness: 0.24,
+  clearcoat: 1,
+  clearcoatRoughness: 0.08
+});
 
     const glass = new THREE.MeshPhysicalMaterial({
       color: 0x142f43,
@@ -413,13 +492,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Four demonstration cars
-  const carColors = [
-    0x10b981,
-    0xcbd5e1,
-    0x8b5cf6,
-    0x334155
-  ];
-
+ const carColors = [
+  0x00c878, // Emerald Green
+  0x2563eb, // Royal Blue
+  0x8b35e8, // Luxury Purple
+  0xe11d48  // Metallic Red
+];
   positions.forEach((x, index) => {
     createCar(carColors[index], x, -0.65, index);
   });
