@@ -898,3 +898,321 @@ html[data-theme="light"] .btn-primary {
     transition: none !important;
   }
 }
+
+/* ==========================================
+   PARKGRID — PREMIUM INTERACTIVE SPOT CARDS
+========================================== */
+
+/* Main card */
+.spot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  margin-bottom: 17px;
+  overflow: hidden;
+  isolation: isolate;
+
+  min-width: 0;
+  border: 1px solid rgba(145, 190, 170, .16);
+  border-radius: 22px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(27, 43, 39, .98),
+      rgba(13, 23, 22, .99)
+    );
+
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, .16),
+    inset 0 1px 0 rgba(255, 255, 255, .035);
+
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+
+  transition:
+    transform .25s cubic-bezier(.22, 1, .36, 1),
+    border-color .25s ease,
+    box-shadow .25s ease,
+    background .25s ease;
+}
+
+/* Image section */
+.spot-preview {
+  position: relative;
+  width: 100%;
+  height: 205px;
+  min-height: 205px;
+  overflow: hidden;
+  background: #14221e;
+  border-radius: 0;
+}
+
+.spot-card .spot-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+
+  transition:
+    transform .65s cubic-bezier(.22, 1, .36, 1),
+    filter .35s ease;
+}
+
+.spot-preview::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, .48) 100%
+  );
+}
+
+/* Availability badge */
+.spot-badge {
+  position: absolute;
+  z-index: 3;
+  top: 13px;
+  left: 13px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 12px;
+  border-radius: 999px;
+
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .015em;
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.spot-badge.open::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #63e6b4;
+  box-shadow: 0 0 10px rgba(99, 230, 180, .65);
+}
+
+.spot-badge.busy::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff8b85;
+}
+
+/* Price floating pill */
+.spot-rate-tag {
+  position: absolute;
+  z-index: 3;
+  right: 13px;
+  bottom: 13px;
+
+  padding: 9px 13px;
+  border-radius: 12px;
+
+  color: #fff;
+  background: rgba(8, 14, 13, .88);
+  border: 1px solid rgba(255, 255, 255, .17);
+
+  font-size: .88rem;
+  font-weight: 850;
+  letter-spacing: -.02em;
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Card information */
+.spot-body {
+  padding: 18px;
+}
+
+.spot-title {
+  font-size: 1.12rem;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -.04em;
+}
+
+.spot-loc {
+  margin-top: 7px;
+  font-size: .77rem;
+  line-height: 1.55;
+  color: var(--pg-muted);
+}
+
+/* Host information */
+.spot-host {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--pg-line);
+}
+
+.spot-host-icon {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--pg-accent-soft);
+  font-size: .75rem;
+}
+
+.spot-host-label {
+  color: var(--pg-muted);
+  font-size: .7rem;
+}
+
+.spot-host-name {
+  color: var(--pg-heading);
+  font-size: .75rem;
+  font-weight: 750;
+}
+
+/* Vehicle type tags */
+.spot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.spot-tags .v-tag {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--pg-accent-soft);
+  border: 1px solid var(--pg-line);
+  color: var(--pg-accent-bright);
+  font-size: .66rem;
+  font-weight: 750;
+}
+
+/* Bottom information row */
+.spot-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pg-line);
+
+  color: var(--pg-muted);
+  font-size: .72rem;
+}
+
+.spot-footer strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pg-accent-bright);
+  font-size: .82rem;
+  font-weight: 850;
+  transition: gap .2s ease;
+}
+
+/* Hover interaction — desktop */
+@media (hover: hover) and (pointer: fine) {
+  .spot-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(65, 220, 165, .42);
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, .25),
+      0 0 0 1px rgba(65, 220, 165, .07);
+  }
+
+  .spot-card:hover .spot-img {
+    transform: scale(1.045);
+  }
+
+  .spot-card:hover .spot-footer strong {
+    gap: 10px;
+  }
+}
+
+/* Touch interaction — mobile and tablets */
+.spot-card:active {
+  transform: scale(.985);
+  border-color: var(--pg-accent);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+}
+
+/* Keyboard accessibility */
+.spot-card:focus-visible {
+  outline: 3px solid var(--pg-accent-bright);
+  outline-offset: 4px;
+  border-color: var(--pg-accent-bright);
+}
+
+/* Light theme */
+html[data-theme="light"] .spot-card {
+  background: #fff;
+  border-color: rgba(20, 70, 48, .12);
+  box-shadow: 0 12px 32px rgba(20, 50, 36, .07);
+}
+
+html[data-theme="light"] .spot-card:hover {
+  border-color: rgba(5, 150, 105, .38);
+  box-shadow: 0 20px 40px rgba(20, 50, 36, .12);
+}
+
+html[data-theme="light"] .spot-host-name {
+  color: #183b2d;
+}
+
+/* Mobile layout */
+@media (max-width: 640px) {
+  .spot-card {
+    border-radius: 19px;
+    margin-bottom: 15px;
+  }
+
+  .spot-preview {
+    height: 190px;
+    min-height: 190px;
+  }
+
+  .spot-body {
+    padding: 15px;
+  }
+
+  .spot-title {
+    font-size: 1.04rem;
+  }
+
+  .spot-footer {
+    margin-top: 13px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .spot-card,
+  .spot-card .spot-img,
+  .spot-footer strong {
+    transition: none !important;
+  }
+}
