@@ -532,3 +532,16 @@ button,
     scroll-behavior: auto;
   }
 }
+/* PARKGRID VISUAL TEST */
+html[data-theme="dark"] body {
+  background: #063b2b !important;
+}
+
+html[data-theme="dark"] .navbar {
+  background: #001f16 !important;
+  border-bottom: 3px solid #00ff99 !important;
+}
+
+html[data-theme="dark"] .hero-title {
+  color: #00ff99 !important;
+}
