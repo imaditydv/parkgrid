@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "parkgrid-app-v5";
+const CACHE_NAME = "parkgrid-app-v6";
 
 const APP_FILES = [
   "./",
@@ -42,7 +42,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(new Request(request, { cache: "no-store" }))
       .then(response => {
         if (response && response.ok) {
           const copy = response.clone();
