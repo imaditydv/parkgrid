@@ -1,6 +1,7 @@
+
 /* Real Streets, Satellite + Place Labels & Optional 3D Tilt Pan-India Map */
 (function () {
-  const DEFAULT_CENTER = [80.96, 26.853]; // Lucknow default; whole India searchable
+  const DEFAULT_CENTER = [80.96, 26.853];
   const DEFAULT_ZOOM = 12.6;
 
   const INDIA_FALLBACK_PLACES = [
@@ -73,9 +74,9 @@
   let heroMap = null;
   let heroMarkers = [];
   let markers = [];
-  let mapMode = 'streets'; // Real crisp colorful street map by default
-  let heroMode = 'satellite'; // Real satellite imagery in Hero card
-  let isTilted = false; // Flat real map by default; toggleable 3D Tilt
+  let mapMode = 'streets';
+  let heroMode = 'satellite';
+  let isTilted = false;
   let onMarkerClick = null;
 
   let pickerMap = null;
@@ -83,9 +84,11 @@
 
   function setMapMode(nextMode) {
     mapMode = nextMode;
+
     document.getElementById('btn-map-streets')?.classList.toggle('active', nextMode === 'streets');
     document.getElementById('btn-map-satellite')?.classList.toggle('active', nextMode === 'satellite');
     document.getElementById('btn-map-dark')?.classList.toggle('active', nextMode === 'dark');
+
     if (map) map.setStyle(buildStyle(nextMode));
   }
 
@@ -126,6 +129,7 @@
 
   function renderHeroMarkers(spots, clickHandler) {
     if (!heroMap) return;
+
     heroMarkers.forEach((m) => m.remove());
     heroMarkers = [];
 
@@ -133,17 +137,24 @@
       const el = document.createElement('div');
       el.className = `pg-marker ${spot.isAvailable ? 'open' : 'busy'}`;
       el.innerHTML = `<div class="pg-pin-pill">₹${Number(spot.hourlyRate)}</div><div class="pg-pin-stem"></div><div class="pg-pin-shadow"></div>`;
+
       el.addEventListener('click', () => {
         document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth' });
         flyToSpot(spot);
         if (clickHandler) clickHandler(spot.id);
       });
-      heroMarkers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([spot.lng, spot.lat]).addTo(heroMap));
+
+      heroMarkers.push(
+        new maplibregl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat([spot.lng, spot.lat])
+          .addTo(heroMap)
+      );
     });
   }
 
   function initMap(clickHandler) {
     onMarkerClick = clickHandler;
+
     const container = document.getElementById('map-container');
     if (!container || typeof maplibregl === 'undefined') return;
 
@@ -157,7 +168,10 @@
       antialias: true
     });
 
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+    map.addControl(
+      new maplibregl.NavigationControl({ visualizePitch: true }),
+      'bottom-right'
+    );
 
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => map && map.resize()).observe(container);
@@ -170,16 +184,28 @@
     document.getElementById('btn-map-tilt')?.addEventListener('click', (e) => {
       isTilted = !isTilted;
       e.currentTarget.classList.toggle('active', isTilted);
-      map.easeTo({ pitch: isTilted ? 52 : 0, bearing: isTilted ? -14 : 0, duration: 650 });
+
+      map.easeTo({
+        pitch: isTilted ? 52 : 0,
+        bearing: isTilted ? -14 : 0,
+        duration: 650
+      });
     });
 
     document.getElementById('btn-map-reset')?.addEventListener('click', () => {
-      map.flyTo({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM, pitch: isTilted ? 52 : 0, bearing: isTilted ? -14 : 0, duration: 850 });
+      map.flyTo({
+        center: DEFAULT_CENTER,
+        zoom: DEFAULT_ZOOM,
+        pitch: isTilted ? 52 : 0,
+        bearing: isTilted ? -14 : 0,
+        duration: 850
+      });
     });
   }
 
   function renderMarkers(spots) {
     if (!map) return;
+
     markers.forEach((m) => m.remove());
     markers = [];
 
@@ -187,28 +213,73 @@
       const el = document.createElement('div');
       el.className = `pg-marker ${spot.isAvailable ? 'open' : 'busy'}`;
       el.title = `${spot.title} • ₹${spot.hourlyRate}/hr`;
+
       el.innerHTML = `
         <div class="pg-pin-pill">₹${Number(spot.hourlyRate)}</div>
         <div class="pg-pin-stem"></div>
         <div class="pg-pin-shadow"></div>
       `;
+
       el.addEventListener('click', () => {
         flyToSpot(spot);
         if (onMarkerClick) onMarkerClick(spot.id);
       });
 
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+      const marker = new maplibregl.Marker({
+        element: el,
+        anchor: 'bottom'
+      })
         .setLngLat([spot.lng, spot.lat])
         .addTo(map);
+
       markers.push(marker);
     });
 
     renderHeroMarkers(spots, onMarkerClick);
   }
 
+  // Improved map movement with coordinate validation and load handling.
   function flyTo(lat, lng, zoom = 14) {
-    if (!map) return;
-    map.flyTo({ center: [lng, lat], zoom, pitch: isTilted ? 52 : 0, bearing: isTilted ? -10 : 0, duration: 1000 });
+    if (!map) {
+      console.warn('ParkGrid map is not initialized yet.');
+      return;
+    }
+
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      console.error('Invalid location coordinates:', lat, lng);
+      return;
+    }
+
+    const moveMap = () => {
+      if (!map) return;
+
+      map.resize();
+
+      map.flyTo({
+        center: [longitude, latitude],
+        zoom: Number(zoom) || 14,
+        pitch: isTilted ? 52 : 0,
+        bearing: isTilted ? -10 : 0,
+        duration: 1400,
+        essential: true
+      });
+    };
+
+    if (!map.loaded()) {
+      map.once('load', moveMap);
+    } else {
+      moveMap();
+    }
   }
 
   function flyToSpot(spot) {
@@ -217,36 +288,65 @@
   }
 
   function getCenter() {
-    if (!map) return { lat: DEFAULT_CENTER[1], lng: DEFAULT_CENTER[0] };
+    if (!map) {
+      return {
+        lat: DEFAULT_CENTER[1],
+        lng: DEFAULT_CENTER[0]
+      };
+    }
+
     const c = map.getCenter();
-    return { lat: c.lat, lng: c.lng };
+
+    return {
+      lat: c.lat,
+      lng: c.lng
+    };
   }
 
   function haversineKm(lat1, lng1, lat2, lng2) {
     const toRad = (v) => (v * Math.PI) / 180;
     const R = 6371;
+
     const dLat = toRad(lat2 - lat1);
     const dLng = toRad(lng2 - lng1);
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLng / 2) ** 2;
+
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
   async function searchPlaces(query) {
     const q = String(query || '').trim();
+
     if (q.length < 2) return [];
 
     const lower = q.toLowerCase();
+
     const localHits = INDIA_FALLBACK_PLACES.filter(
-      (p) => p.name.toLowerCase().includes(lower) || p.sub.toLowerCase().includes(lower)
+      (p) =>
+        p.name.toLowerCase().includes(lower) ||
+        p.sub.toLowerCase().includes(lower)
     );
 
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=5&q=${encodeURIComponent(q)}`;
-      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      const url =
+        `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=5&q=${encodeURIComponent(q)}`;
+
+      const res = await fetch(url, {
+        headers: { Accept: 'application/json' }
+      });
+
       if (!res.ok) return localHits;
+
       const data = await res.json();
+
       const apiHits = data.map((item) => {
         const parts = String(item.display_name || '').split(',');
+
         return {
           name: parts.slice(0, 2).join(',').trim(),
           sub: parts.slice(2, 4).join(',').trim() || 'India',
@@ -254,9 +354,15 @@
           lng: Number(item.lon),
           zoom: 14.2
         };
-      });
+      }).filter(
+        (place) =>
+          Number.isFinite(place.lat) &&
+          Number.isFinite(place.lng)
+      );
+
       return apiHits.length ? apiHits : localHits;
     } catch (e) {
+      console.error('Place search failed:', e);
       return localHits;
     }
   }
@@ -267,19 +373,30 @@
         reject(new Error('GPS is not supported on this browser.'));
         return;
       }
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => reject(new Error('Location permission denied. Search any city or PIN code instead.')),
-        { enableHighAccuracy: true, timeout: 8000 }
+        (pos) => resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        }),
+        () => reject(
+          new Error('Location permission denied. Search any city or PIN code instead.')
+        ),
+        {
+          enableHighAccuracy: true,
+          timeout: 8000
+        }
       );
     });
   }
 
   function initHostPicker(onPick) {
     const el = document.getElementById('host-map-picker');
+
     if (!el || typeof maplibregl === 'undefined') return;
 
     const c = getCenter();
+
     if (!pickerMap) {
       pickerMap = new maplibregl.Map({
         container: el,
@@ -287,7 +404,11 @@
         center: [c.lng, c.lat],
         zoom: 13.5
       });
-      pickerMarker = new maplibregl.Marker({ color: '#10B981', draggable: true })
+
+      pickerMarker = new maplibregl.Marker({
+        color: '#10B981',
+        draggable: true
+      })
         .setLngLat([c.lng, c.lat])
         .addTo(pickerMap);
 
@@ -295,6 +416,7 @@
         pickerMarker.setLngLat(e.lngLat);
         onPick(e.lngLat.lat, e.lngLat.lng);
       });
+
       pickerMarker.on('dragend', () => {
         const ll = pickerMarker.getLngLat();
         onPick(ll.lat, ll.lng);
@@ -303,14 +425,21 @@
       pickerMap.setCenter([c.lng, c.lat]);
       pickerMarker.setLngLat([c.lng, c.lat]);
     }
+
     onPick(c.lat, c.lng);
-    setTimeout(() => pickerMap && pickerMap.resize(), 120);
+
+    setTimeout(() => {
+      if (pickerMap) pickerMap.resize();
+    }, 120);
   }
 
   function setHostPickerCoords(lat, lng) {
     if (pickerMap && pickerMarker) {
       pickerMarker.setLngLat([lng, lat]);
-      pickerMap.flyTo({ center: [lng, lat], zoom: 14.5 });
+      pickerMap.flyTo({
+        center: [lng, lat],
+        zoom: 14.5
+      });
     }
   }
 
