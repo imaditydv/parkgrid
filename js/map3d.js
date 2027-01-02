@@ -22,53 +22,57 @@
   ];
 
   function buildStyle(mode) {
-    if (mode === 'satellite') {
-      return {
-        version: 8,
-        sources: {
-          sat: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 19,
-            attribution: '&copy; Esri World Imagery'
-          },
-          labels: {
-            type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
-            tileSize: 256,
-            maxzoom: 19
-          }
-        },
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#0b1220' } },
-          { id: 'sat-layer', type: 'raster', source: 'sat' },
-          { id: 'labels-layer', type: 'raster', source: 'labels', paint: { 'raster-opacity': 0.92 } }
-        ]
-      };
+    
+function buildStyle(mode) {
+  const styles = {
+    streets: {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      background: '#e8edf0',
+      attribution: 'Tiles © Esri'
+    },
+    dark: {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      background: '#101820',
+      attribution: 'Tiles © Esri'
+    },
+    satellite: {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      background: '#101820',
+      attribution: 'Tiles © Esri'
     }
+  };
 
-    const tiles = mode === 'dark'
-      ? ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png']
-      : ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'];
+  const selected = styles[mode] || styles.streets;
 
-    return {
-      version: 8,
-      sources: {
-        basemap: {
-          type: 'raster',
-          tiles,
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: '&copy; OpenStreetMap &copy; CARTO'
+  return {
+    version: 8,
+    sources: {
+      basemap: {
+        type: 'raster',
+        tiles: [selected.url],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution: selected.attribution
+      }
+    },
+    layers: [
+      {
+        id: 'background',
+        type: 'background',
+        paint: {
+          'background-color': selected.background
         }
       },
-      layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': mode === 'dark' ? '#070b12' : '#e5e7eb' } },
-        { id: 'basemap-layer', type: 'raster', source: 'basemap' }
-      ]
-    };
-  }
+      {
+        id: 'basemap-layer',
+        type: 'raster',
+        source: 'basemap'
+      }
+    ]
+  };
+}
+
+    
 
   let map = null;
   let heroMap = null;
