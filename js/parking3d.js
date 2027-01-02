@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     100
   );
 
-  camera.position.set(10, 11, 15);
+ camera.position.set(8, 8, 11);
   camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({
